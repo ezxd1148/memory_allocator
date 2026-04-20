@@ -21,3 +21,8 @@ Of course, even though this memory allocation techniques has a flaw it is fast a
 ## Limitation
 
 Current limitation for version v1.0.1 is that it has no alignment. Meaning if u32 were to be allocated, my allocator doesnt guarantee that since u32 can only sits on memory divisible by 4 it will be allocated. Current supported bytes are only u8.
+
+## Future Plan
+
+- Add interactive GUI for memory allocating visualizer
+- Cleaner Code
