@@ -2,34 +2,58 @@
 
 const std = @import("std");
 
+// linear memory struct
+const LinearAllocator = struct {
+    buffer: []u8,
+    offset: usize,
+
+    // initialize outside buf provided to self buffer into struct
+    pub fn init(buf: []u8) LinearAllocator {
+        return .{ .buffer = buf, .offset = 0 };
+    }
+
+    pub fn alloc(self: *LinearAllocator, size: usize) ![]u8 {
+        //check if size is more than buffer size
+        if (self.offset + size > self.buffer.len) return error.OutOfMemory;
+
+        // put size into buffer
+        const ptr = self.buffer[self.offset .. self.offset + size];
+
+        // set offset to the end of memory
+        self.offset += size;
+
+        // return partition
+        return ptr;
+    }
+
+    // reset function to clear all memories in the buffer
+    pub fn reset(self: *LinearAllocator) void {
+        self.offset = 0;
+    }
+};
+
 pub fn Print(text: []const u8) void {
     std.debug.print("{s}\n", .{text});
 }
 
 pub fn main() !void {
     var buf: [1024]u8 = [_]u8{0} ** 1024; //hardcoded,
-    var offset: usize = 0; //testing
+    // var offset: usize = 0; //testing
     const size: usize = 100; //hardcoded
-    const second_size: usize = 100;
 
-    // check if size is more than buffer
-    if (offset + size > buf.len) return error.OutOfMemory;
+    // initialize buffer
+    var allocateTest = LinearAllocator.init(&buf);
 
-    // put memories into the buffer
-    const ptr = buf[offset .. offset + size];
+    // try to allocate 100 into the buffer
+    const ptr = try allocateTest.alloc(size);
 
-    offset += size;
+    // this is just to turn every memory to string
+    @memset(ptr, 'A');
 
-    // 1st memory completed in buffer
-    // 2nd memory
-
-    const second_ptr: []u8 = buf[offset .. offset + second_size];
-
-    offset += second_size;
-
-    // const text = "Hello, World!";
+    // print ptr
 
     Print(ptr);
-    Print("Second memory:");
-    Print(second_ptr);
+
+    // reset buffer
+    allocateTest.reset();
 }
