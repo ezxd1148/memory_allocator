@@ -10,3 +10,21 @@ var buf: [1024]u8 = undefined; //hardcoded
 Why its wrong:
 
 If const is used instead of var, the buffer is immutable therefore no memory can be allocated into it
+
+Info:
+
+Fixed in v0.0.1
+
+Problem: Buffer not initialized
+
+```zig
+var buf: [1024]u8 = undefined; //hardcoded, 
+```
+
+Why its wrong:
+
+Buffer not initialized makes it no meaningful as nothing is ever written
+
+Info:
+
+Fixed in v1.0.2
