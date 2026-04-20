@@ -40,6 +40,7 @@ pub fn main() !void {
     var buf: [1024]u8 = [_]u8{0} ** 1024; //hardcoded,
     // var offset: usize = 0; //testing
     const size: usize = 100; //hardcoded
+    const size2: usize = 200;
 
     // initialize buffer
     var allocateTest = LinearAllocator.init(&buf);
@@ -53,6 +54,21 @@ pub fn main() !void {
     // print ptr
 
     Print(ptr);
+
+    // 2nd memory allocation
+    const ptr2 = try allocateTest.alloc(size2);
+
+    @memset(ptr2, 'B');
+
+    Print(ptr2);
+
+    // 3nd memory allocation, attempt to fail
+
+    const ptr3 = try allocateTest.alloc(1024);
+
+    @memset(ptr3, 'C');
+
+    Print(ptr3);
 
     // reset buffer
     allocateTest.reset();
