@@ -1,4 +1,4 @@
-# Documentation for flaws
+# Documentation for Programming Flaws
 
 ## Mistakes done
 Problem: used const for buffer
