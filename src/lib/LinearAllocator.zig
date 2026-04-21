@@ -12,17 +12,29 @@ pub const LinearAllocator = struct {
         return .{ .buffer = buf, .offset = 0 };
     }
 
-    pub fn alloc(self: *LinearAllocator, size: usize) ![]u8 {
+    pub fn alloc(self: *LinearAllocator, comptime T: type, size: usize) ![]u8 {
+        
+        // get the alignment for type T
+        const tsize = @sizeOf(T);
+        const talign = @alignOf(T);
+        
+        const mask: usize = talign - 1;
+
+        // align offset
+        const aligned_offset = (self.offset + talign - 1) & ~mask;
+
+        const totalsize = tsize * size;
+
         //check if size is more than buffer size
-        if (self.offset + size > self.buffer.len) return error.OutOfMemory;
+        if (aligned_offset + totalsize > self.buffer.len) return error.OutOfMemory;
 
         // put size into buffer
-        const ptr = self.buffer[self.offset .. self.offset + size];
+        const ptr = self.buffer[aligned_offset .. aligned_offset + totalsize];
 
         // set offset to the end of memory
-        self.offset += size;
+        self.offset = aligned_offset + totalsize;
 
-        // return partition
+        // return pointer
         return ptr;
     }
 

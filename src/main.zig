@@ -9,7 +9,7 @@ pub fn main() !void {
 
     var testAllocate = la.LinearAllocator.init(&buf);
 
-    const ptr = try testAllocate.alloc(size);
+    const ptr = try testAllocate.alloc(u32, size);
 
     @memset(ptr, 'A');
 
